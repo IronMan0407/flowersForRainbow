@@ -141,19 +141,26 @@
 
       /* ── Greeting name ── */
       .greetings {
-        font-family: 'Cormorant Garamond', serif;
-        font-size: clamp(3rem, 10vw, 5.5rem);
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        line-height: 1;
         margin-bottom: 6px;
         display: flex;
-        justify-content: center;
-        flex-wrap: wrap;
-        gap: 0 2px;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
       }
 
-      .greetings > span {
+      .greetings-word {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: clamp(2rem, 8vw, 4rem);
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        line-height: 1.05;
+        display: flex;
+        justify-content: center;
+        gap: 0 2px;
+        width: 100%;
+      }
+
+      .greetings-word > span {
         display: inline-block;
         animation: letterReveal 0.6s cubic-bezier(0.16, 1, 0.3, 1) both, shimmer 4s ease-in-out infinite;
         background: linear-gradient(135deg, #fff 30%, var(--rose) 60%, var(--teal) 100%);
@@ -174,22 +181,26 @@
       }
 
       /* stagger each letter */
-      .greetings > span:nth-child(1)  { animation-delay: 0.1s, 0s; }
-      .greetings > span:nth-child(2)  { animation-delay: 0.18s, 0.3s; }
-      .greetings > span:nth-child(3)  { animation-delay: 0.26s, 0.6s; }
-      .greetings > span:nth-child(4)  { animation-delay: 0.34s, 0.9s; }
-      .greetings > span:nth-child(5)  { animation-delay: 0.42s, 1.2s; }
-      .greetings > span:nth-child(6)  { animation-delay: 0.50s, 1.5s; }
-      .greetings > span:nth-child(7)  { animation-delay: 0.58s, 1.8s; }
-      .greetings > span:nth-child(8)  { animation-delay: 0.66s, 2.1s; }
-      .greetings > span:nth-child(9)  { animation-delay: 0.74s, 2.4s; }
-      .greetings > span:nth-child(10) { animation-delay: 0.82s, 2.7s; }
+      .greetings-word > span:nth-child(1)  { animation-delay: 0.1s, 0s; }
+      .greetings-word > span:nth-child(2)  { animation-delay: 0.18s, 0.3s; }
+      .greetings-word > span:nth-child(3)  { animation-delay: 0.26s, 0.6s; }
+      .greetings-word > span:nth-child(4)  { animation-delay: 0.34s, 0.9s; }
+      .greetings-word > span:nth-child(5)  { animation-delay: 0.42s, 1.2s; }
+      .greetings-word > span:nth-child(6)  { animation-delay: 0.50s, 1.5s; }
+      .greetings-word > span:nth-child(7)  { animation-delay: 0.58s, 1.8s; }
+      .greetings-word > span:nth-child(8)  { animation-delay: 0.66s, 2.1s; }
+      .greetings-word > span:nth-child(9)  { animation-delay: 0.74s, 2.4s; }
 
-      /* dash separator between name and Т */
-      .greetings > span:nth-child(9) {
-        opacity: 0.4;
-        font-weight: 300;
-        margin: 0 1px;
+      /* ── Subtitle under name ── */
+      .subtitle {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: clamp(0.7rem, 2vw, 0.85rem);
+        font-weight: 400;
+        letter-spacing: 0.35em;
+        text-transform: uppercase;
+        color: rgba(255, 180, 200, 0.55);
+        margin: 10px 0 4px;
+        animation: fadeUp 0.7s 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
       }
 
       /* ── Tagline ── */
@@ -361,10 +372,11 @@
     <!-- Main card -->
     <div class="card">
       <div class="greetings">
-        <span>С</span><span>О</span><span>Л</span><span>О</span>
-        <span>Н</span><span>Г</span><span>О</span><span>О</span>
-        <span>Д</span>
+        <div class="greetings-word"><span>Х</span><span>Ө</span><span>Ө</span><span>Р</span><span>Х</span><span>Ө</span><span>Н</span></div>
+        <div class="greetings-word"><span>С</span><span>О</span><span>Л</span><span>О</span><span>Н</span><span>Г</span><span>О</span><span>О</span><span>Д</span></div>
       </div>
+
+      <p class="subtitle">✦ &nbsp; Шилдэг төгсөгч 👩‍🎓&nbsp; ✦</p>
 
       <p class="description">Чамд зориулсан цэцгийг хүлээн авна уу 🌸❤️</p>
 
