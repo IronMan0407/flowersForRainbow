@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0c0c0f;
+            --surface: #13131a;
+            --surface2: #1c1c27;
+            --border: rgba(255,255,255,0.07);
+            --accent: #7c6af7;
+            --accent2: #f76a8b;
+            --accent3: #6af7c8;
+            --text: #e8e8f0;
+            --muted: #6b6b80;
+            --active: #6af7c8;
+            --deleted: #f76a8b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Syne', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 40px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .admin-badge {
+            background: var(--accent);
+            color: white;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: 4px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .header h1 {
+            font-size: 1.3rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .header-links {
+            display: flex;
+            gap: 12px;
+        }
+
+        .header-links a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            padding: 6px 14px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .header-links a:hover {
+            color: var(--text);
+            border-color: var(--accent);
+        }
+
+        /* Stats bar */
+        .stats-bar {
+            display: flex;
+            gap: 1px;
+            padding: 0 40px;
+            background: var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .stat-pill {
+            background: var(--surface);
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .stat-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+        }
+
+        .stat-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .stat-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-left: auto;
+        }
+
+        /* Tab nav */
+        .tab-nav {
+            display: flex;
+            gap: 0;
+            padding: 30px 40px 0;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            color: var(--muted);
+            font-family: 'Syne', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            letter-spacing: 0.02em;
+        }
+
+        .tab-btn.active {
+            color: var(--text);
+            border-bottom-color: var(--accent);
+        }
+
+        .tab-btn:hover:not(.active) {
+            color: var(--text);
+        }
+
+        /* Content */
+        .content {
+            padding: 30px 40px;
+        }
+
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        /* Table */
+        .table-wrap {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .table-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .filter-btns {
+            display: flex;
+            gap: 6px;
+        }
+
+        .filter-btn {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            padding: 5px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            padding: 12px 20px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+        }
+
+        td {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+            vertical-align: middle;
+        }
+
+        tr:last-child td { border-bottom: none; }
+
+        tr:hover td { background: rgba(255,255,255,0.02); }
+
+        .id-cell {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            color: var(--muted);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 4px 10px;
+            border-radius: 4px;
+        }
+
+        .status-badge.active {
+            background: rgba(106, 247, 200, 0.1);
+            color: var(--active);
+            border: 1px solid rgba(106, 247, 200, 0.2);
+        }
+
+        .status-badge.deleted {
+            background: rgba(247, 106, 139, 0.1);
+            color: var(--deleted);
+            border: 1px solid rgba(247, 106, 139, 0.2);
+        }
+
+        .status-dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .thumb {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+        }
+
+        .content-cell {
+            max-width: 320px;
+            color: #bbbbc8;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .author-cell {
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--accent);
+        }
+
+        .date-cell {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .action-btn {
+            border: none;
+            padding: 6px 14px;
+            border-radius: 5px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .restore-btn {
+            background: rgba(106, 247, 200, 0.1);
+            color: var(--active);
+            border: 1px solid rgba(106, 247, 200, 0.3);
+        }
+
+        .restore-btn:hover {
+            background: rgba(106, 247, 200, 0.2);
+        }
+
+        .hide-btn {
+            background: rgba(247, 215, 106, 0.1);
+            color: #f7d76a;
+            border: 1px solid rgba(247, 215, 106, 0.3);
+        }
+
+        .hide-btn:hover {
+            background: rgba(247, 215, 106, 0.2);
+        }
+
+        .delete-btn-perm {
+            background: rgba(247, 106, 139, 0.1);
+            color: var(--deleted);
+            border: 1px solid rgba(247, 106, 139, 0.3);
+            margin-left: 6px;
+        }
+
+        .delete-btn-perm:hover {
+            background: rgba(247, 106, 139, 0.2);
+        }
+
+        .title-cell {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text);
+            max-width: 180px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .loading-row td {
+            text-align: center;
+            padding: 40px;
+            color: var(--muted);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .header, .stats-bar, .tab-nav, .content { padding-left: 20px; padding-right: 20px; }
+            .stats-bar { flex-wrap: wrap; }
+            th, td { padding: 10px 12px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="header-left">
+        <span class="admin-badge">Admin</span>
+        <h1>Control Panel</h1>
+    </div>
+    <div class="header-links">
+        <a href="wishes.html">← Wishes</a>
+        <a href="letters.html">← Letters</a>
+        <a href="thoughts.html">← Notes</a>
+        <a href="index.html">← Home</a>
+    </div>
+</div>
+
+<div class="stats-bar">
+    <div class="stat-pill">
+        <span class="stat-dot" style="background:#7c6af7"></span>
+        <span class="stat-label">Total Wishes</span>
+        <span class="stat-value" id="stat-total-wi">—</span>
+    </div>
+    <div class="stat-pill">
+        <span class="stat-dot" style="background:#6af7c8"></span>
+        <span class="stat-label">Active Wishes</span>
+        <span class="stat-value" id="stat-active-wi">—</span>
+    </div>
+    <div class="stat-pill">
+        <span class="stat-dot" style="background:#f76a8b"></span>
+        <span class="stat-label">Hidden Wishes</span>
+        <span class="stat-value" id="stat-deleted-wi">—</span>
+    </div>
+    <div class="stat-pill">
+        <span class="stat-dot" style="background:#f7d76a"></span>
+        <span class="stat-label">Total Thoughts</span>
+        <span class="stat-value" id="stat-total-th">—</span>
+    </div>
+    <div class="stat-pill">
+        <span class="stat-dot" style="background:#6af7c8"></span>
+        <span class="stat-label">Active Thoughts</span>
+        <span class="stat-value" id="stat-active-th">—</span>
+    </div>
+    <div class="stat-pill">
+        <span class="stat-dot" style="background:#f76a8b"></span>
+        <span class="stat-label">Hidden Thoughts</span>
+        <span class="stat-value" id="stat-deleted-th">—</span>
+    </div>
+    <div class="stat-pill">
+        <span class="stat-dot" style="background:#f7a76a"></span>
+        <span class="stat-label">Total Letters</span>
+        <span class="stat-value" id="stat-total-le">—</span>
+    </div>
+    <div class="stat-pill">
+        <span class="stat-dot" style="background:#6af7c8"></span>
+        <span class="stat-label">Active Letters</span>
+        <span class="stat-value" id="stat-active-le">—</span>
+    </div>
+    <div class="stat-pill">
+        <span class="stat-dot" style="background:#f76a8b"></span>
+        <span class="stat-label">Hidden Letters</span>
+        <span class="stat-value" id="stat-deleted-le">—</span>
+    </div>
+</div>
+
+<div class="tab-nav">
+    <button class="tab-btn active" data-tab="wishes">🌟 Wishes</button>
+    <button class="tab-btn" data-tab="thoughts">💭 Thoughts</button>
+    <button class="tab-btn" data-tab="letters">✉️ Letters</button>
+</div>
+
+<div class="content">
+
+    <!-- WISHES TAB -->
+    <div class="tab-panel active" id="tab-wishes">
+        <div class="table-wrap">
+            <div class="table-toolbar">
+                <span class="table-title">wishes</span>
+                <div class="filter-btns">
+                    <button class="filter-btn active" data-filter="all" data-table="wishes">All</button>
+                    <button class="filter-btn" data-filter="active" data-table="wishes">Active</button>
+                    <button class="filter-btn" data-filter="deleted" data-table="wishes">Hidden</button>
+                </div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Author</th>
+                        <th>Content</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="wishes-tbody">
+                    <tr class="loading-row"><td colspan="6">Loading wishes...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- THOUGHTS TAB -->
+    <div class="tab-panel" id="tab-thoughts">
+        <div class="table-wrap">
+            <div class="table-toolbar">
+                <span class="table-title">thoughts</span>
+                <div class="filter-btns">
+                    <button class="filter-btn active" data-filter="all" data-table="thoughts">All</button>
+                    <button class="filter-btn" data-filter="active" data-table="thoughts">Active</button>
+                    <button class="filter-btn" data-filter="deleted" data-table="thoughts">Hidden</button>
+                </div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Author</th>
+                        <th>Content</th>
+                        <th>Status</th>
+                        <th>Timestamp</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="thoughts-tbody">
+                    <tr class="loading-row"><td colspan="6">Loading thoughts...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- LETTERS TAB -->
+    <div class="tab-panel" id="tab-letters">
+        <div class="table-wrap">
+            <div class="table-toolbar">
+                <span class="table-title">letters</span>
+                <div class="filter-btns">
+                    <button class="filter-btn active" data-filter="all" data-table="letters">All</button>
+                    <button class="filter-btn" data-filter="active" data-table="letters">Active</button>
+                    <button class="filter-btn" data-filter="deleted" data-table="letters">Hidden</button>
+                </div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Author</th>
+                        <th>Title</th>
+                        <th>Content</th>
+                        <th>Unlock</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="letters-tbody">
+                    <tr class="loading-row"><td colspan="8">Loading letters...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+
+    const SUPABASE_URL = 'https://eqzvvdslirbnnbvgmiki.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVxenZ2ZHNsaXJibm5idmdtaWtpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgwNDM3ODksImV4cCI6MjA5MzYxOTc4OX0.BJuKOgTCoE3t35KV6iSSNCP4y8fII7eqTZ6bRS9ANoM';
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const FILTERS = { wishes: 'all', thoughts: 'all', letters: 'all' };
+    let DATA = { wishes: [], thoughts: [], letters: [] };
+
+    const TABLE_CONFIG = {
+        wishes:   { table: 'wishes',   dateField: 'created_at', tbodyId: 'wishes-tbody',   colspan: 6, statKey: 'wi' },
+        thoughts: { table: 'thoughts', dateField: 'timestamp',  tbodyId: 'thoughts-tbody', colspan: 6, statKey: 'th' },
+        letters:  { table: 'letters',  dateField: 'created_at', tbodyId: 'letters-tbody',  colspan: 8, statKey: 'le' }
+    };
+
+    function escapeHTML(str) {
+        if (str === null || str === undefined) return '';
+        return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function formatDate(ts) {
+        if (!ts) return '—';
+        return new Date(ts).toLocaleString('mn-MN', {
+            year: 'numeric', month: 'short', day: 'numeric',
+            hour: '2-digit', minute: '2-digit'
+        });
+    }
+
+    function formatDateOnly(ts) {
+        if (!ts) return '—';
+        return new Date(ts).toLocaleDateString('mn-MN', {
+            year: 'numeric', month: 'short', day: 'numeric'
+        });
+    }
+
+    function statusBadge(status) {
+        const isActive = status == 1;
+        return `<span class="status-badge ${isActive ? 'active' : 'deleted'}">
+            <span class="status-dot"></span>${isActive ? 'Active' : 'Hidden'}
+        </span>`;
+    }
+
+    function actionCell(kind, id, status) {
+        if (status == 0) {
+            return `<button class="action-btn restore-btn" onclick="window.toggleStatus('${kind}','${id}',1)">Restore</button>
+                    <button class="action-btn delete-btn-perm" onclick="window.deletePerm('${kind}','${id}')">Delete</button>`;
+        }
+        return `<button class="action-btn hide-btn" onclick="window.toggleStatus('${kind}','${id}',0)">Hide</button>`;
+    }
+
+    function shortId(id) {
+        const s = String(id);
+        return s.length > 8 ? `#${s.slice(0, 8)}…` : `#${s}`;
+    }
+
+    // ---- Generic fetch ----
+    async function fetchKind(kind) {
+        const cfg = TABLE_CONFIG[kind];
+        const { data, error } = await supabase
+            .from(cfg.table)
+            .select('*')
+            .order(cfg.dateField, { ascending: false });
+        if (error) throw error;
+        DATA[kind] = data || [];
+        updateStats(kind);
+        render(kind);
+    }
+
+    function updateStats(kind) {
+        const cfg = TABLE_CONFIG[kind];
+        const d = DATA[kind];
+        document.getElementById(`stat-total-${cfg.statKey}`).textContent = d.length;
+        document.getElementById(`stat-active-${cfg.statKey}`).textContent = d.filter(r => r.status == 1).length;
+        document.getElementById(`stat-deleted-${cfg.statKey}`).textContent = d.filter(r => r.status == 0).length;
+    }
+
+    function render(kind) {
+        const cfg = TABLE_CONFIG[kind];
+        const tbody = document.getElementById(cfg.tbodyId);
+        const filter = FILTERS[kind];
+        let rows = DATA[kind];
+        if (filter === 'active') rows = rows.filter(r => r.status == 1);
+        if (filter === 'deleted') rows = rows.filter(r => r.status == 0);
+
+        if (!rows.length) {
+            tbody.innerHTML = `<tr><td colspan="${cfg.colspan}"><div class="empty-state">No records found.</div></td></tr>`;
+            return;
+        }
+
+        if (kind === 'wishes') {
+            tbody.innerHTML = rows.map(r => `
+                <tr>
+                    <td class="id-cell">${shortId(r.id)}</td>
+                    <td class="author-cell">${escapeHTML(r.author)}</td>
+                    <td><div class="content-cell">${escapeHTML(r.content)}</div></td>
+                    <td>${statusBadge(r.status)}</td>
+                    <td class="date-cell">${formatDate(r.created_at)}</td>
+                    <td>${actionCell('wishes', r.id, r.status)}</td>
+                </tr>
+            `).join('');
+        } else if (kind === 'thoughts') {
+            tbody.innerHTML = rows.map(r => `
+                <tr>
+                    <td class="id-cell">#${r.id}</td>
+                    <td class="author-cell">${escapeHTML(r.author)}</td>
+                    <td><div class="content-cell">${escapeHTML(r.content)}</div></td>
+                    <td>${statusBadge(r.status)}</td>
+                    <td class="date-cell">${formatDate(r.timestamp)}</td>
+                    <td>${actionCell('thoughts', r.id, r.status)}</td>
+                </tr>
+            `).join('');
+        } else if (kind === 'letters') {
+            tbody.innerHTML = rows.map(r => `
+                <tr>
+                    <td class="id-cell">${shortId(r.id)}</td>
+                    <td class="author-cell">${escapeHTML(r.author)}</td>
+                    <td><div class="title-cell">${escapeHTML(r.title)}</div></td>
+                    <td><div class="content-cell">${escapeHTML(r.content)}</div></td>
+                    <td class="date-cell">${r.unlock_date ? '🔒 ' + formatDateOnly(r.unlock_date) : '—'}</td>
+                    <td>${statusBadge(r.status)}</td>
+                    <td class="date-cell">${formatDate(r.created_at)}</td>
+                    <td>${actionCell('letters', r.id, r.status)}</td>
+                </tr>
+            `).join('');
+        }
+    }
+
+    // ---- Actions ----
+    window.toggleStatus = async function(kind, id, newStatus) {
+        const verb = newStatus == 1 ? 'Restore' : 'Hide';
+        if (!confirm(`${verb} this ${kind.slice(0, -1)}?`)) return;
+        const cfg = TABLE_CONFIG[kind];
+        const { error } = await supabase.from(cfg.table).update({ status: newStatus }).eq('id', id);
+        if (error) return alert('Error: ' + error.message);
+        await fetchKind(kind);
+    };
+
+    window.deletePerm = async function(kind, id) {
+        if (!confirm(`PERMANENTLY delete this ${kind.slice(0, -1)}? This cannot be undone.`)) return;
+        const cfg = TABLE_CONFIG[kind];
+        const { error } = await supabase.from(cfg.table).delete().eq('id', id);
+        if (error) return alert('Error: ' + error.message);
+        await fetchKind(kind);
+    };
+
+    // ---- Tabs ----
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+        });
+    });
+
+    // ---- Filters ----
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const table = btn.dataset.table;
+            document.querySelectorAll(`.filter-btn[data-table="${table}"]`).forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            FILTERS[table] = btn.dataset.filter;
+            render(table);
+        });
+    });
+
+    // ---- Init ----
+    for (const kind of Object.keys(TABLE_CONFIG)) {
+        try {
+            await fetchKind(kind);
+        } catch (e) {
+            const cfg = TABLE_CONFIG[kind];
+            document.getElementById(cfg.tbodyId).innerHTML =
+                `<tr class="loading-row"><td colspan="${cfg.colspan}">Error: ${e.message}</td></tr>`;
+        }
+    }
+</script>
+</body>
+</html>

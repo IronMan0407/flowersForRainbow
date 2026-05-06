@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Бидний бодол санаа 💭</title>
+    <link rel="stylesheet" href="css/thoughts.css" />
+    <link rel="icon" href="img/flowers.png" type="image/x-icon" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="bg">
+      <div class="bg-orb orb-one"></div>
+      <div class="bg-orb orb-two"></div>
+      <div class="bg-orb orb-three"></div>
+    </div>
+    <div class="grain"></div>
+
+    <header>
+      <div class="header-inner">
+        <div class="header-title">
+          <span class="header-eyebrow">shared notes</span>
+          <h1>Бидний бодол санаа <span class="heart">💭</span></h1>
+        </div>
+        <nav>
+          <a href="index.html">Нүүр</a>
+          <a href="flower.html">Flowers</a>
+          <a href="thoughts.html" class="active">Note</a>
+          <a href="letters.html">✉️ Захиа</a>
+          <a href="wishes.html">🌟 Хүсэл</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="thoughts-container">
+      <section class="hero-panel">
+        <div class="hero-copy">
+          <span class="hero-kicker">private space</span>
+          <!-- <h2>Нэг нэгэндээ үлдээсэн жижиг тэмдэглэлүүд</h2>
+          <p>
+            Бодол, дурсамж, санасан зүйлсээ энд үлдээгээрэй. Зөөлөн, дулаахан,
+            бусад хуудсуудтай ижил уур амьсгалтай байхаар шинэчиллээ.
+          </p> -->
+        </div>
+        <div class="hero-badge">
+          <span>✍️</span>
+          <!-- <strong>5000 хүртэл тэмдэгт</strong>
+          <small>санаанд орсон бүхнээ бичиж болно</small> -->
+        </div>
+      </section>
+
+      <div class="thoughts-layout">
+        <section class="add-thought-section">
+          <div class="section-label">
+            <span>Шинэ note үлдээх</span>
+            <div class="label-line"></div>
+          </div>
+          <form id="thoughtForm" class="thought-form">
+            <div class="form-group">
+              <label for="authorInput">Хэн бичиж байна</label>
+              <select id="authorInput" name="author" required>
+                <option value="">Сонгох...</option>
+                <option value="IronMan">IronMan</option>
+                <option value="Solongoo">Solongoo</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="contentInput">Бодол санаа</label>
+              <textarea
+                id="contentInput"
+                name="content"
+                rows="7"
+                placeholder="Өнөөдөр юу бодож байна вэ?..."
+                required
+              ></textarea>
+            </div>
+            <button type="submit" id="submitBtn" class="submit-btn">
+              <span>💌 Илгээх</span>
+            </button>
+          </form>
+        </section>
+
+        <section class="thoughts-list">
+          <div class="section-label">
+            <span>Бидний бичсэн зүйлс</span>
+            <div class="label-line"></div>
+          </div>
+          <!-- <p class="section-intro">
+            Энд үлдсэн зурвас бүр жижигхэн дурсамж шиг харагдана.
+          </p> -->
+          <div id="thoughtsContainer" class="thoughts-feed"></div>
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      <p>Зөвхөн Солонгоод ❤️</p>
+    </footer>
+
+    <button class="scroll-to-top" id="scrollTop" aria-label="Дээш очих">↑</button>
+
+    <script type="module" src="js/thoughts.js"></script>
+  </body>
+</html>
