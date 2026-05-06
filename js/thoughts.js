@@ -1,4 +1,5 @@
 import { supabaseFetch } from './supabase-app.js';
+import { loadReactionsFor, renderReactionBar } from './reactions.js';
 
 const thoughtForm = document.getElementById('thoughtForm');
 const submitBtn = document.getElementById('submitBtn');
@@ -74,6 +75,7 @@ async function loadThoughts() {
             return;
         }
 
+        await loadReactionsFor('thought', thoughts.map(t => String(t.id)));
         thoughtsContainer.innerHTML = thoughts.map(t => `
             <article class="thought-card ${getAuthorMeta(t.author).cardClass}">
                 <div class="thought-header">
@@ -84,6 +86,7 @@ async function loadThoughts() {
                     <div class="thought-timestamp">🕒 ${formatDate(t.timestamp)}</div>
                 </div>
                 <p class="thought-content">${escapeHTML(t.content)}</p>
+                ${renderReactionBar('thought', String(t.id))}
                 <button class="delete-thought-btn" data-id="${t.id}">✕</button>
             </article>
         `).join('');

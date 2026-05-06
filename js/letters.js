@@ -15,6 +15,7 @@
 */
 
 import { supabaseFetch } from './supabase-app.js';
+import { loadReactionsFor, renderReactionBar } from './reactions.js';
 
 const form          = document.getElementById('letterForm');
 const submitBtn     = document.getElementById('submitBtn');
@@ -106,6 +107,7 @@ function renderLetter(l) {
       <h3 class="letter-title">${escapeHTML(l.title)}</h3>
       <div class="letter-divider"></div>
       <p class="letter-content">${escapeHTML(l.content)}</p>
+      ${renderReactionBar('letter', l.id)}
       <button class="delete-btn" data-id="${l.id}" title="Устгах">✕</button>
     </article>`;
 }
@@ -124,6 +126,8 @@ async function loadLetters() {
         </div>`;
       return;
     }
+    const unlockedIds = letters.filter(l => !isLocked(l)).map(l => l.id);
+    await loadReactionsFor('letter', unlockedIds);
     feed.innerHTML = letters.map(renderLetter).join('');
   } catch (err) {
     feed.innerHTML = `<div class="empty-state"><strong>Алдаа:</strong><p>${escapeHTML(err.message)}</p></div>`;

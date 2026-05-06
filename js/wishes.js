@@ -13,6 +13,7 @@
 */
 
 import { supabaseFetch } from './supabase-app.js';
+import { loadReactionsFor, renderReactionBar } from './reactions.js';
 
 const form        = document.getElementById('wishForm');
 const submitBtn   = document.getElementById('submitBtn');
@@ -78,6 +79,7 @@ function renderWish(w, idx) {
           <span class="wish-author" style="color:${color}">${escapeHTML(w.author)}</span>
           <span class="wish-date">🕒 ${formatDate(w.created_at)}</span>
         </div>
+        ${renderReactionBar('wish', w.id)}
       </div>
       <button class="delete-btn" data-id="${w.id}" title="Устгах">✕</button>
     </article>`;
@@ -103,6 +105,7 @@ async function loadWishes() {
     }
 
     revealBtn && (revealBtn.disabled = false);
+    await loadReactionsFor('wish', allWishes.map(w => w.id));
     feed.innerHTML = allWishes.map((w, i) => renderWish(w, i)).join('');
   } catch (err) {
     feed.innerHTML = `<div class="empty-state"><strong>Алдаа:</strong><p>${escapeHTML(err.message)}</p></div>`;

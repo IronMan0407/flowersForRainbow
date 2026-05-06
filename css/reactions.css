@@ -1,0 +1,167 @@
+.reaction-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+}
+
+.reaction-user-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.reaction-user-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  min-width: 62px;
+  opacity: 0.85;
+}
+
+.reaction-user-label.pink {
+  color: #ff80ab;
+}
+
+.reaction-user-label.teal {
+  color: #39c6d6;
+}
+
+.reaction-chips {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.reaction-chip {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  padding: 3px 9px;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.reaction-chip:hover {
+  transform: translateY(-1px) scale(1.05);
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 180, 198, 0.35);
+}
+
+.reaction-chip.active {
+  background: rgba(255, 128, 171, 0.16);
+  border-color: rgba(255, 128, 171, 0.55);
+  box-shadow: 0 0 0 1px rgba(255, 128, 171, 0.2);
+}
+
+.reaction-emoji {
+  font-size: 1rem;
+}
+
+.reaction-add-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 255, 255, 0.22);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 1rem;
+  font-weight: 400;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  padding: 0;
+  line-height: 1;
+}
+
+.reaction-add-btn:hover {
+  border-color: rgba(255, 180, 198, 0.6);
+  color: #ff80ab;
+  transform: scale(1.08);
+}
+
+.reaction-add-btn span {
+  display: block;
+  margin-top: -2px;
+}
+
+/* ── Picker (popover) ── */
+.reaction-picker {
+  position: absolute;
+  z-index: 1000;
+  display: none;
+  gap: 4px;
+  padding: 8px;
+  background: rgba(20, 14, 24, 0.96);
+  border: 1px solid rgba(255, 180, 198, 0.25);
+  border-radius: 14px;
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(14px);
+  flex-wrap: wrap;
+  max-width: 260px;
+  animation: pickerPop 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reaction-picker.visible {
+  display: flex;
+}
+
+@keyframes pickerPop {
+  from { opacity: 0; transform: translateY(-6px) scale(0.94); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.reaction-picker-emoji {
+  width: 34px;
+  height: 34px;
+  border: none;
+  background: transparent;
+  font-size: 1.2rem;
+  cursor: pointer;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease, background 0.2s ease;
+  padding: 0;
+  line-height: 1;
+}
+
+.reaction-picker-emoji:hover {
+  background: rgba(255, 180, 198, 0.15);
+  transform: scale(1.2);
+}
+
+@media (max-width: 480px) {
+  .reaction-user-label {
+    min-width: 56px;
+    font-size: 0.68rem;
+  }
+  .reaction-chip {
+    padding: 2px 8px;
+  }
+  .reaction-add-btn {
+    width: 24px;
+    height: 24px;
+  }
+  .reaction-picker {
+    max-width: 220px;
+  }
+  .reaction-picker-emoji {
+    width: 30px;
+    height: 30px;
+    font-size: 1.1rem;
+  }
+}
